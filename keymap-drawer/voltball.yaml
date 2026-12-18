@@ -41,10 +41,10 @@ layers:
   - MOUSE
   - SPACE
   - {t: BACKSPACE, h: SYM}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - SPACE
   - RIGHT GUI
   - RCTRL
+  - RALT
   NUM:
   - '1'
   - '2'
