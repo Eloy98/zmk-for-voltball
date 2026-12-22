@@ -1,0 +1,17 @@
+--- a/src/input_processor_threshold_temp_layer.c
++++ b/src/input_processor_threshold_temp_layer.c
+@@ -69,3 +69,3 @@
+             layer_data->accumulated_distance = 0;
+-            zmk_keymap_layer_deactivate(i);
++            zmk_keymap_layer_deactivate(i, false);
+             break;
+@@ -116,3 +116,3 @@
+                     layer_data->active = true;
+-                    zmk_keymap_layer_activate(layer);
++                    zmk_keymap_layer_activate(layer, false);
+                 }
+@@ -156,3 +156,3 @@
+                 k_work_cancel_delayable(&data->layers[i].disable_work);
+-                zmk_keymap_layer_deactivate(i);
++                zmk_keymap_layer_deactivate(i, false);
+             }

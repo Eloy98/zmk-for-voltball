@@ -88,7 +88,7 @@ manifest:
       revision: main
     - name: zmk-input-processor-threshold-temp-layer
       remote: gohanda11
-      revision: main
+      revision: a68fedf50dd3b25d7aa594776c26b943fe41cfbf
     - name: zmk-input-processor-keybind
       remote: zettaface
       revision: main

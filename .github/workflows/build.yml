@@ -32,6 +32,7 @@ jobs:
           cd "$workspace"
           west init -l config
           west update --fetch-opt=--filter=tree:0
+          git -C zmk-input-processor-threshold-temp-layer apply "$GITHUB_WORKSPACE/patches/threshold-layer-locking.patch"
           west zephyr-export
           python3 "$GITHUB_WORKSPACE/scripts/patch_behavior_names.py" .
       - name: Build and verify firmware
