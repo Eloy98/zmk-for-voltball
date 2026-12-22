@@ -1,8 +1,8 @@
 include:
-  - board: nice_nano_v2
+  - board: nice_nano@2.0.0//zmk
     shield: voltball_left
-  - board: nice_nano_v2
+  - board: nice_nano@2.0.0//zmk
     shield: voltball_right
     snippet: studio-rpc-usb-uart
-  - board: nice_nano_v2
+  - board: nice_nano@2.0.0//zmk
     shield: settings_reset

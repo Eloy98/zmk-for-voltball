@@ -86,6 +86,8 @@
             &key_physical_attrs 100 100  545 391   2000  595 441
             &key_physical_attrs 100 100  706 391 (-2000) 756 441
             &key_physical_attrs 100 100  816 362 (-1000) 866 412
+            &key_physical_attrs 100 100  922 353   0    0   0
+            &key_physical_attrs 100 100 1051 301   0    0   0
             &key_physical_attrs 100 100 1151 326   0    0   0
             &key_physical_attrs 100 100 1251 363   0    0   0
         >;

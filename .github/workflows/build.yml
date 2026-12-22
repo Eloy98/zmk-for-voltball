@@ -1,10 +1,60 @@
 name: Build ZMK firmware
-
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: targets
+        run: echo "matrix=$(yq -o=json -I=0 '.' build.yaml)" >> "$GITHUB_OUTPUT"
+
   build:
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
+    needs: matrix
+    runs-on: ubuntu-latest
+    container: zmkfirmware/zmk-build-arm:stable
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.matrix.outputs.targets) }}
+    env:
+      BOARD: ${{ matrix.board }}
+      SHIELD: ${{ matrix.shield }}
+      SNIPPET: ${{ matrix.snippet }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare west workspace
+        run: |
+          workspace=$(mktemp -d)
+          echo "WEST_WORKSPACE=$workspace" >> "$GITHUB_ENV"
+          cp -R config "$workspace/config"
+          cd "$workspace"
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+          python3 "$GITHUB_WORKSPACE/scripts/patch_behavior_names.py" .
+      - name: Build and verify firmware
+        shell: bash
+        run: |
+          cd "$WEST_WORKSPACE"
+          args=()
+          if [[ -n "$SNIPPET" ]]; then args+=(-S "$SNIPPET"); fi
+          west build -s zmk/app -b "$BOARD" "${args[@]}" -- -DSHIELD="$SHIELD" \
+            -DZMK_CONFIG="$WEST_WORKSPACE/config" -DZMK_EXTRA_MODULES="$GITHUB_WORKSPACE"
+          python3 "$GITHUB_WORKSPACE/scripts/verify_dya_features.py" build "$SHIELD"
+          cp build/zephyr/zmk.uf2 "$GITHUB_WORKSPACE/$SHIELD.uf2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uf2-${{ matrix.shield }}
+          path: ${{ matrix.shield }}.uf2
+          if-no-files-found: error
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v4
+        with:
+          name: firmware
+          pattern: uf2-*
+          delete-merged: true

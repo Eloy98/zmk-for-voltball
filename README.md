@@ -6,7 +6,7 @@ Voltball is an AA-powered 3x5 split ZMK keyboard using nice!nano v2 controllers.
 
 Current assumptions:
 
-- Split layout with 42 keys total
+- Split layout with 44 keys total
 - Logical matrix is `4x12`
 - Each half scans `4x6`
 - Right half includes a PAW3222 trackball
@@ -25,23 +25,8 @@ Battery notes:
 - Default ZMK `vbatt` is disabled in favor of `zmk,non-lipo-battery`
 - `config/west.yml` includes `zmk-feature-non-lipo-battery-management`
 
-Typical build examples:
+## DYA Studio
 
-```sh
-west init -l config
-west update
-west zephyr-export
-west build -s zmk/app -b nice_nano_v2 -- -DSHIELD=voltball_left
-west build -s zmk/app -b nice_nano_v2 -- -DSHIELD=voltball_right -DSNIPPET=studio-rpc-usb-uart
-```
+GitHub Actions builds `voltball_left.uf2`, `voltball_right.uf2` and `settings_reset.uf2` and bundles them in the `firmware` artifact. Flash the matching left and right images and connect the right half over USB to DYA Studio. Studio locking is disabled. The left half relays settings and matrix diagnostics over the split link.
 
-## ZMK Studio
-
-The right half is the split central and its build enables ZMK Studio over USB
-with the `studio-rpc-usb-uart` snippet. The left half remains a normal split
-peripheral build. Studio locking is disabled so the keymap can be edited
-without assigning a dedicated unlock binding.
-
-Flash both halves with their matching firmware, connect the right half over
-USB, and open [ZMK Studio](https://zmk.studio/). The physical layout metadata in
-the shield definition allows Studio to display and edit all 42 key positions.
+The Trackball page exposes PAW3222 resolution (default 950 CPI, hardware steps of 38) and force-awake. Layer 1 sends arrow keys. Layer 5 scrolls with inverted Y and 1/10 scaling. Normal pointer movement temporarily activates layer 3 for 500 ms at a threshold of 100.

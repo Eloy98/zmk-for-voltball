@@ -8,6 +8,10 @@
 #include <input/processors/zmk-input-processor-keybind.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
+#include <input/processors/runtime-input-processor.dtsi>
+#include <behaviors/runtime_macro.dtsi>
+#include <behaviors/runtime_tapdance.dtsi>
+
 / {
     /*
      * 中文: 轨迹球移动超过阈值时临时进入指定层，用于把普通指针移动切到导航/鼠标层。
@@ -113,6 +117,16 @@
     };
 };
 
+&scroll_runtime_input_processor {
+    x-codes = <INPUT_REL_X>;
+    y-codes = <INPUT_REL_Y>;
+    active-layers = <0x20>;
+    xy-to-scroll-enabled;
+    y-invert;
+    scale-multiplier = <1>;
+    scale-divisor = <10>;
+};
+
 &trackball_central_listener {
     status = "okay";
     device = <&trackball_central>;
@@ -121,7 +135,8 @@
      * 中文: 普通轨迹球模式。移动超过阈值后临时进入第 3 层 500ms。
      * English: Normal trackball mode activate layer 3 for 500 ms after threshold movement.
      */
-    input-processors = <&zip_threshold_temp_layer 3 500>;
+    input-processors = <&scroll_runtime_input_processor>, <&mouse_runtime_input_processor>,
+                       <&zip_threshold_temp_layer 3 500>;
 
     /*
      * 中文: 第 1 层把轨迹球移动转换为上下左右方向键。
@@ -138,12 +153,6 @@
      */
     scroller {
         layers = <5>;
-        input-processors =
-            /* 中文: 将指针移动映射为滚动事件；English: Map pointer motion to scroll events. */
-            <&zip_xy_to_scroll_mapper>,
-            /* 中文: 反转滚动 Y 轴；English: Invert the scroll Y axis. */
-            <&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>,
-            /* 中文: 将滚动量缩放为 1/10；English: Scale scroll amount to 1/10. */
-            <&zip_scroll_scaler 1 10>;
+        input-processors = <&scroll_runtime_input_processor>, <&mouse_runtime_input_processor>;
     };
 };
